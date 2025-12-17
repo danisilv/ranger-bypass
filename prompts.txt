@@ -1,0 +1,3 @@
+Eu quero que a cada 10 segundos vc veja se nesta pagina tem perguntas. 
+Responda a  pergunta, marque o radio button, clique em responder.
+Caso tenha uma nova   pergunta marque o radio button, clique em responder até não ter mais perguntas e clique em concluir . Use MCP chrome-devtools
