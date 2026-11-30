@@ -1,0 +1,6 @@
+Faça UMA verificação desta página usando o MCP chrome-devtools:
+1. Leia a página atual (take_snapshot). Se a aba mudou ou a página redirecionou para outra atividade, use a página nova.
+2. Enquanto houver uma pergunta na tela: escolha a resposta correta, marque o radio button, clique em "Responder" e leia a página de novo, porque pode haver outra pergunta.
+3. Se não houver pergunta e existir o botão "Concluir" (ou "Próximo", "Continuar", "Avançar"): clique nele e leia a página de novo.
+4. Se não houver pergunta nem botão para clicar: termine dizendo só "sem pergunta".
+Responda com uma linha curta do que fez. Não use sleep nem espera.

@@ -35,6 +35,9 @@
 
       try {
         await video.play().catch(() => {});
+        // a duração só existe depois que o vídeo carrega; sem isso dá "non-finite"
+        const pronto = await waitUntil(() => Number.isFinite(video.duration) && video.duration > 0, 10000);
+        if (!pronto) { console.log('⏳ Vídeo ainda carregando; tento de novo.'); setTimeout(autoProgress, 2000); return true; }
         video.currentTime = Math.max(video.duration - 0.2, 0);
         video.dispatchEvent(new Event('timeupdate'));
         video.dispatchEvent(new Event('ended'));
@@ -73,6 +76,23 @@
       return radios.length > 0 && responderBtn;
     }
 
+    // Página da lista do curso (#/cursos): não há vídeo nem "Avançar"; é preciso abrir a
+    // primeira etapa liberada (botão .step-action: ASSISTIR, LER, FAZER...).
+    let lastStepClick = 0;
+    function handleCourseList() {
+      const ignorar = ['bloqueado', 'conclu', 'rever', 'revisar', 'refazer'];
+      const btn = [...document.querySelectorAll('button.step-action:not([disabled])')].find(b => {
+        const text = b.innerText?.trim().toLowerCase() || '';
+        return b.offsetParent && text && !ignorar.some(k => text.includes(k));
+      });
+      if (!btn) return false;
+      if (Date.now() - lastStepClick < 3000) return true; // evita cliques repetidos enquanto a etapa abre
+      lastStepClick = Date.now();
+      console.log('▶️ Abrindo a etapa:', btn.innerText.trim());
+      btn.click();
+      return true;
+    }
+
     let running = false;
 
     async function autoProgress() {
@@ -88,6 +108,7 @@
 
         const advanceBtn = findAdvanceButton();
         if (advanceBtn) advanceBtn.click();
+        else if (handleCourseList()) return;
         else console.warn('Nenhuma ação automática identificada nesta página.');
       } finally {
         running = false;
@@ -100,6 +121,7 @@
     const observer = new MutationObserver(() => autoProgress());
     observer.observe(container, { childList: true, subtree: true });
 
+    if (window.courseAutoObserver) window.courseAutoObserver.disconnect(); // não deixa duas cópias rodando
     window.courseAutoObserver = observer;
   })();
 
